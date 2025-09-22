@@ -5,3 +5,23 @@ Linux下基于C/C++的结构化日志系统设计和实现，功能模块包括�
 4. 持久化储存模块：根据应用ID区分不同的日志文件，储存在常规配置的储存目录，最大size根据常规配置确定，储存以回滚式储存。
 5. 日志读取模块: 通过部署好的可执行程序readlog, 应用ID为必要入参，对日志文件进行读取，反序列化，格式化打印在终端，更多可选参数可以进行按条件索引之类的操作。例如，假如应用ID为"demo"时，终端输入readlog demo, 默认格式化打印最新100条日志内容。读取打印时默认为简式打印，即一行日志显示：[Jan. 12 12:32:12.123] $ID.$MODULE This is short meta info log message. 也可以传入参数-a进行详细打印，打印的内容为: [2025.01.01 12:32:12.123][$PID][$MODULE][$LEVEL] This is a detail meta info log message. 打印出来时，不同级别的日志可以在控制台显示不同的颜色。另外，readlog还支持将某个应用ID的日志文件转换成人类可读的纯文本日志文件输出。
 请将日志系统用代码实现出来，cmake构建。
+
+
+
+Design and Implementation of a Structured Logging System Based on C/C++ on Linux. The functional modules include:
+
+Configuration Module: INI-style configuration files and the reading/loading of these files. Configurable content includes general configurations and application-specific configurations. General configurations are not recommended for arbitrary editing. General configuration items include default log level, maximum file rollover storage size, buffer size, flush interval, storage directory, etc. Application-specific configuration items use the application ID as the section and allow configuration of settings such as log level. Application-specific configurations, when present, override general configurations but have a narrower range of configurable items.
+
+Log Recording Module: Logs are recorded and stored in a structured format. The metadata of a log entry includes: application ID (key), millisecond-precision timestamp, application name, module name, process ID, log level, etc. The main body consists of the log text. Applications interact with the logging system by linking to its dynamic library and calling pure C-style interfaces for logging. Most metadata can be initialized via an initialization interface, minimizing the number of parameters required in the logging interface.
+
+Log Serialization and Deserialization Module: Logs are stored in binary format and can be indexed by application ID as the key.
+
+Persistent Storage Module: Logs are stored in different files distinguished by application ID, located in the storage directory specified in the general configuration. The maximum file size is determined by the general configuration, and storage follows a rollover mechanism.
+
+Log Reading Module: A deployed executable program, readlog, uses the application ID as a mandatory input parameter to read log files, deserialize them, and format and print them to the terminal. Additional optional parameters allow for conditional indexing and other operations. For example, if the application ID is "demo", entering readlog demo in the terminal will by default format and print the latest 100 log entries. The default print style is simplified, displaying one log per line as:
+[Jan 12 12:32:12.123] $ID.$MODULE This is short meta info log message.
+Alternatively, the -a parameter can be passed for detailed printing, which displays:
+[2025.01.01 12:32:12.123][$PID][$MODULE][$LEVEL] This is a detail meta info log message.
+When printed, log entries of different levels can be displayed in different colors in the console. Additionally, readlog supports converting the log files of a specific application ID into a human-readable plain text log file.
+
+Please implement the logging system in code using CMake for building.
